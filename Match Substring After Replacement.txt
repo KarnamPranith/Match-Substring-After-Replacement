@@ -1,0 +1,28 @@
+class Solution:
+    def matchReplacement(self, s: str, sub: str,
+                         mappings: List[List[str]]) -> bool:
+
+        mp = {}
+
+        for old, new in mappings:
+            if old not in mp:
+                mp[old] = set()
+            mp[old].add(new)
+
+        masks = {}
+
+        for i, ch in enumerate(sub):
+            candidates = {ch} | mp.get(ch, set())
+
+            for c in candidates:
+                masks[c] = masks.get(c, 0) | (1 << i)
+
+        dp = 0
+
+        for ch in s:
+            dp = ((dp << 1) | 1) & masks.get(ch, 0)
+
+            if dp & (1 << (len(sub) - 1)):
+                return True
+
+        return False
